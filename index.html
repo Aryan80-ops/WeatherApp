@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atmos | Modern Weather Intelligence</title>
+    <meta name="description" content="A real-time modern weather dashboard with hourly & 7-day forecast, interactive canvas weather visualizer, air quality metrics, and global location search.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌤️</text></svg>">
+</head>
+<body>
+
+    <!-- Dynamic Animated Particle Canvas -->
+    <canvas id="weather-canvas"></canvas>
+
+    <!-- Weather Gradient Theme Overlay -->
+    <div id="bg-overlay" class="bg-gradient-overlay"></div>
+
+    <div class="app-container">
+        <!-- Header Navigation Bar -->
+        <header class="header">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17.5 19.1 19 21"/>
+                    <path d="M22 12.5a10 10 0 1 0-14 9.3"/>
+                    <path d="M12 2v4"/>
+                    <path d="m4.93 4.93 2.83 2.83"/>
+                    <path d="M2 12h4"/>
+                </svg>
+                <span>ATMOS</span>
+            </div>
+
+            <!-- Global Search & Autocomplete -->
+            <div class="search-wrapper">
+                <div class="search-bar">
+                    <button class="search-btn" aria-label="Search">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                    </button>
+                    <input type="text" id="search-input" placeholder="Search city or country (e.g. Tokyo, Paris, New York)..." autocomplete="off">
+                    <button class="geo-btn" id="geo-btn" title="Use Current GPS Location" aria-label="Location">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="12 2 19 21 12 17 5 21 12 2"/>
+                        </svg>
+                    </button>
+                </div>
+                <div id="autocomplete-list" class="autocomplete-dropdown"></div>
+            </div>
+
+            <!-- Header Controls: Units Switcher -->
+            <div class="header-actions">
+                <div class="unit-toggle">
+                    <button id="unit-celsius" class="unit-btn active">°C</button>
+                    <button id="unit-fahrenheit" class="unit-btn">°F</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Favorites Pinned Bar -->
+        <div id="favorites-container" class="favorites-bar"></div>
+
+        <!-- Main Dashboard Grid -->
+        <main class="dashboard-grid">
+            <div class="main-content">
+                <!-- Weather Hero Card -->
+                <section class="weather-hero-card">
+                    <div class="hero-info">
+                        <div class="location-title">
+                            <h1 id="location-name">London, United Kingdom</h1>
+                            <button id="fav-btn" class="fav-toggle-btn" title="Toggle Favorite" aria-label="Pin favorite">☆</button>
+                        </div>
+                        <div id="date-display" class="date-time">Fetching current time...</div>
+                        
+                        <div class="temp-container">
+                            <span id="current-temp" class="current-temp">--</span>
+                            <span id="unit-label" class="unit-label">°C</span>
+                        </div>
+
+                        <div id="condition-text" class="condition-text">Clear Sky</div>
+                        <div id="high-low-feels" class="high-low-feels">
+                            <span>H: --°</span>
+                            <span>L: --°</span>
+                            <span>Feels like --°</span>
+                        </div>
+                    </div>
+
+                    <div class="hero-visual" id="hero-icon-container">
+                        <!-- Hero Weather Animated SVG rendered by JS -->
+                    </div>
+
+                    <!-- Loading Spinner Overlay -->
+                    <div id="loading-overlay" class="loading-overlay">
+                        <div class="spinner"></div>
+                        <span style="font-size: 0.9rem; color: var(--text-secondary);">Updating Weather...</span>
+                    </div>
+                </section>
+
+                <!-- Hourly Forecast Timeline Section -->
+                <section class="section-card">
+                    <div class="section-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        <span>Hourly Forecast (Next 24 Hours)</span>
+                    </div>
+                    <div id="hourly-container" class="hourly-container">
+                        <!-- Hourly forecast items dynamically inserted here -->
+                    </div>
+                </section>
+
+                <!-- Weather Highlights Grid -->
+                <section class="section-card">
+                    <div class="section-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7"/>
+                            <rect x="14" y="3" width="7" height="7"/>
+                            <rect x="14" y="14" width="7" height="7"/>
+                            <rect x="3" y="14" width="7" height="7"/>
+                        </svg>
+                        <span>Today's Highlights</span>
+                    </div>
+                    <div class="highlights-grid">
+                        <!-- Wind Speed Card -->
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <span>Wind Status</span>
+                                <svg class="metric-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/>
+                                    <path d="M9.6 4.6A2 2 0 1 1 11 8H2"/>
+                                    <path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>
+                                </svg>
+                            </div>
+                            <div id="wind-val" class="metric-value">-- km/h</div>
+                            <div id="wind-dir" class="metric-footer">Direction: --</div>
+                        </div>
+
+                        <!-- Humidity Card -->
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <span>Humidity</span>
+                                <svg class="metric-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>
+                                </svg>
+                            </div>
+                            <div id="humidity-val" class="metric-value">--%</div>
+                            <div id="humidity-desc" class="metric-footer">--</div>
+                        </div>
+
+                        <!-- UV Index Card -->
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <span>UV Index</span>
+                                <svg class="metric-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="5"/>
+                                    <line x1="12" y1="1" x2="12" y2="3"/>
+                                    <line x1="12" y1="21" x2="12" y2="23"/>
+                                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                                    <line x1="1" y1="12" x2="3" y2="12"/>
+                                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                                </svg>
+                            </div>
+                            <div id="uv-val" class="metric-value">--</div>
+                            <div class="bar-indicator"><div id="uv-bar" class="bar-fill"></div></div>
+                        </div>
+
+                        <!-- Air Quality Index Card -->
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <span>Air Quality</span>
+                                <svg class="metric-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 3v18M3 12h18"/>
+                                </svg>
+                            </div>
+                            <div id="aqi-val" class="metric-value">--</div>
+                            <div class="bar-indicator"><div id="aqi-bar" class="bar-fill"></div></div>
+                        </div>
+
+                        <!-- Surface Pressure Card -->
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <span>Pressure</span>
+                                <svg class="metric-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M12 6v6l4 2"/>
+                                </svg>
+                            </div>
+                            <div id="pressure-val" class="metric-value">-- hPa</div>
+                            <div class="metric-footer">Surface Pressure</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Sidebar: 7-Day Forecast & Sun Tracker -->
+            <aside class="sidebar">
+                <!-- 7-Day Forecast Section -->
+                <section class="section-card">
+                    <div class="section-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8" y1="2" x2="8" y2="6"/>
+                            <line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                        <span>7-Day Forecast</span>
+                    </div>
+                    <div id="weekly-list" class="weekly-list">
+                        <!-- 7-day forecast items dynamically inserted here -->
+                    </div>
+                </section>
+
+                <!-- Sunrise & Sunset Widget -->
+                <section class="section-card sun-card">
+                    <div class="section-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2v6"/>
+                            <path d="M4.93 10.93l4.24 4.24"/>
+                            <path d="M2 18h20"/>
+                            <path d="M20 18a8 8 0 0 0-16 0"/>
+                        </svg>
+                        <span>Sun Schedule</span>
+                    </div>
+                    <div class="sun-times">
+                        <div class="sun-box">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17 18a5 5 0 0 0-10 0"/>
+                                <line x1="12" y1="2" x2="12" y2="9"/>
+                                <polyline points="9 6 12 3 15 6"/>
+                            </svg>
+                            <div>
+                                <div class="sun-label">Sunrise</div>
+                                <div id="sunrise-val" class="sun-val">--:--</div>
+                            </div>
+                        </div>
+                        <div class="sun-box">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17 18a5 5 0 0 0-10 0"/>
+                                <line x1="12" y1="9" x2="12" y2="16"/>
+                                <polyline points="9 13 12 16 15 13"/>
+                            </svg>
+                            <div>
+                                <div class="sun-label">Sunset</div>
+                                <div id="sunset-val" class="sun-val">--:--</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+        </main>
+
+        <footer class="app-footer">
+            Atmos Weather &copy; 2026 | Powered by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo API</a>
+        </footer>
+    </div>
+
+    <!-- Application Script -->
+    <script src="app.js"></script>
+</body>
+</html>
